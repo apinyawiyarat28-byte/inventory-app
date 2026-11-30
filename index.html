@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บันทึกสินค้า</title>
+<style>
+body{font-family:sans-serif;max-width:600px;margin:20px auto;padding:0 15px;background:#fff7e6}
+h1{text-align:center}
+input,button{padding:10px;margin:4px 0;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #ccc}
+button{background:#ff9f1a;border:none;font-weight:bold;cursor:pointer}
+.card{background:white;padding:12px;margin:8px 0;border-radius:10px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<h1>📦 บันทึกสินค้า</h1>
+<input id="name" placeholder="ชื่อสินค้า เช่น ปากกา">
+<input id="price" type="number" placeholder="ราคา">
+<input id="quantity" type="number" placeholder="จำนวน">
+<button onclick="addProduct()">เพิ่มสินค้า</button>
+<div id="list"></div>
+<script>
+async function load(){
+  const res = await fetch('/api/products');
+  const data = await res.json();
+  document.getElementById('list').innerHTML = data.map(p=>`
+    <div class="card"><b>${p.name}</b><span>${p.price} บาท | ${p.quantity} ชิ้น <button onclick="del(${p.id})" style="width:auto">ลบ</button></span></div>
+  `).join('');
+}
+async function addProduct(){
+  const name=document.getElementById('name').value;
+  const price=document.getElementById('price').value;
+  const quantity=document.getElementById('quantity').value;
+  if(!name) return alert('ใส่ชื่อก่อน');
+  await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,price,quantity})});
+  document.getElementById('name').value='';
+  load();
+}
+async function del(id){
+  await fetch('/api/products?id='+id,{method:'DELETE'});
+  load();
+}
+load();
+</script>
+</body>
+</html>
